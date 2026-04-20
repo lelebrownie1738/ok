@@ -1,40 +1,32 @@
-const int redPin = 9;
-const int greenPin = 10;
-const int bluePin = 11;
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
+#include <Wire.h>
+#include <Adafruit_STMPE610.h> // Or FT6206 for Capacitive
 
-// Adjust this to change the speed (lower is faster)
-//int fadeSpeed = 30; 
+// Pin definitions
+#define TFT_CS 10
+#define TFT_DC 9
+#define SD_CS 4
+#define TOUCH_CS 8
+
+Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC);
+Adafruit_STMPE610 touch = Adafruit_STMPE610(TOUCH_CS);
 
 void setup() {
-  pinMode(redPin, OUTPUT);
-  pinMode(greenPin, OUTPUT);
-  pinMode(bluePin, OUTPUT);
-}
-
-void setColor(int r, int g, int b) {
-  analogWrite(redPin, 255 - r);
-  analogWrite(greenPin, 255 - g);
-  analogWrite(bluePin, 255 - b);
+  Serial.begin(9600);
+  tft.begin();
+  touch.begin();
+  tft.setRotation(3);
+  tft.fillScreen(ILI9341_BLUE);
 }
 
 void loop() {
-  int r, g, b;
-
-  // Color 1
-  {
-    setColor(225, 72, 100);
-    delay(1000);
+  if (!touch.bufferEmpty()) {
+    TS_Point p = touch.getPoint();
+    // Map p.x and p.y to screen coordinates
+    Serial.print("X: "); Serial.print(p.x);
+    Serial.print(" Y: "); Serial.println(p.y);
   }
-
- // Color 2
-  {
-    setColor(0, 225, 0);
-    delay(1000);
-  }
-
- // Color 3
-  {
-    setColor(0, 0, 225);
-    delay(1000);
-  }
+}
 }
