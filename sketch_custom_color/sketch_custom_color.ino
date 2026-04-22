@@ -1,32 +1,42 @@
-#include <SPI.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_ILI9341.h>
-#include <Wire.h>
-#include <Adafruit_STMPE610.h> // Or FT6206 for Capacitive
+#include <Arduino_GFX_Library.h>
 
-// Pin definitions
-#define TFT_CS 10
-#define TFT_DC 9
-#define SD_CS 4
-#define TOUCH_CS 8
-
-Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC);
-Adafruit_STMPE610 touch = Adafruit_STMPE610(TOUCH_CS);
+#define BLACK 0x0000
+#define RED 0xF800
+#define BLUE 0x001F
+#define GREEN 0x07E0
+/* Setup for the Uno R4 Minima with a standard 8-bit Parallel Shield */
+/* Most 2.8" shields use these specific pins */
+Arduino_DataBus *bus = new Arduino_UNOPAR8();
+Arduino_GFX *gfx = new Arduino_ILI9341(bus, DF_GFX_RST, 0 /* rotation */, false /* IPS */);
 
 void setup() {
-  Serial.begin(9600);
-  tft.begin();
-  touch.begin();
-  tft.setRotation(3);
-  tft.fillScreen(ILI9341_BLUE);
+  Serial.begin(115200);
+ 
+  // Initialize the display
+  if (!gfx->begin()) {
+    Serial.println("gfx->begin() failed!");
+  }
+
+  gfx->fillScreen(BLACK);
+  #define WHITE 0xFFFF
+ 
+  // Draw a "Hello World"
+  gfx->setCursor(20, 50);
+  gfx->setTextColor(WHITE);
+  gfx->setTextSize(3);
+  gfx->println("ILI9341 TEST");
+ 
+  gfx->drawRect(10, 10, 220, 300, RED); // Draw a border
+  gfx->fillCircle(120, 200, 40, BLUE); // Draw a circle
 }
 
 void loop() {
-  if (!touch.bufferEmpty()) {
-    TS_Point p = touch.getPoint();
-    // Map p.x and p.y to screen coordinates
-    Serial.print("X: "); Serial.print(p.x);
-    Serial.print(" Y: "); Serial.println(p.y);
-  }
-}
+  // Rapidly change colors to test R4 speed
+  gfx->setCursor(20, 100);
+  gfx->setTextColor(GREEN);
+  gfx->setTextSize(2);
+  gfx->print("Uptime: ");
+  gfx->print(millis() / 1000);
+  gfx->print("s");
+  delay(500);
 }
